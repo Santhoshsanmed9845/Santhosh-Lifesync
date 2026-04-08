@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f0f1a">
+  <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;LifeSync Pro&quot;,&quot;short_name&quot;:&quot;LifeSync&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%230f0f1a&quot;,&quot;theme_color&quot;:&quot;%230f0f1a&quot;}">
+  <title>LifeSync Pro</title>
+  <style>
+    :root {
+      --bg-primary: #0f0f1a;
+      --bg-secondary: #1a1a2e;
+      --bg-card: #252542;
+      --bg-elevated: #2d2d4a;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0b8;
+      --text-muted: #6b6b80;
+      --accent-blue: #4f8cff;
+      --accent-green: #34d399;
+      --accent-red: #f87171;
+      --accent-amber: #fbbf24;
+      --accent-purple: #a78bfa;
+      --accent-teal: #2dd4bf;
+      --accent-orange: #fb923c;
+      --accent-pink: #f472b6;
+      --border: rgba(255,255,255,0.08);
+      --radius: 12px;
+    }
+    .theme-midnight { --bg-primary: #0a1628; --bg-secondary: #132039; --bg-card: #1e3a5f; --bg-elevated: #254670; }
+    .theme-forest { --bg-primary: #0d1912; --bg-secondary: #142318; --bg-card: #1e3527; --bg-elevated: #264532; }
+    .theme-wine { --bg-primary: #1a0f14; --bg-secondary: #2e1a22; --bg-card: #422535; --bg-elevated: #522d42; }
+    .theme-ocean { --bg-primary: #0a1520; --bg-secondary: #102030; --bg-card: #183048; --bg-elevated: #1e3a55; }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-primary); color: var(--text-primary); }
+    .hidden { display: none !important; }
+    
+    /* PIN Screen */
+    .pin-screen { position: fixed; inset: 0; background: var(--bg-primary); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+    .pin-logo { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(79,140,255,0.3); }
+    .pin-title { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    .pin-subtitle { color: var(--text-secondary); margin-bottom: 30px; font-size: 14px; }
+    .pin-dots { display: flex; gap: 16px; margin-bottom: 35px; }
+    .pin-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text-muted); transition: all 0.2s; }
+    .pin-dot.filled { background: var(--accent-blue); border-color: var(--accent-blue); box-shadow: 0 0 12px rgba(79,140,255,0.5); }
+    .pin-dot.error { border-color: var(--accent-red); animation: shake 0.4s; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .pin-btn { width: 70px; height: 70px; border-radius: 50%; border: none; background: var(--bg-card); color: var(--text-primary); font-size: 26px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .pin-btn:active { transform: scale(0.93); background: var(--bg-elevated); }
+    .pin-btn.del { font-size: 20px; background: transparent; }
+    .pin-btn.empty { visibility: hidden; }
+    .pin-error { color: var(--accent-red); margin-top: 16px; font-size: 14px; min-height: 20px; }
+    
+    /* App Container */
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 75px; }
+    
+    /* Header */
+    .header { padding: 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--bg-primary); z-index: 50; border-bottom: 1px solid var(--border); }
+    .header-left h1 { font-size: 20px; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-left p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .header-right { display: flex; gap: 8px; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-card); border: none; color: var(--text-secondary); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    
+    /* Bottom Nav */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-secondary); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 0 env(safe-area-inset-bottom, 8px); z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; padding: 6px 10px; cursor: pointer; color: var(--text-muted); font-size: 9px; font-weight: 500; gap: 3px; transition: color 0.2s; }
+    .nav-item.active { color: var(--accent-blue); }
+    .nav-item span:first-child { font-size: 20px; }
+    
+    /* Content Pages */
+    .page { padding: 12px; display: none; }
+    .page.active { display: block; }
+    
+    /* Sleep Wake Card */
+    .sleep-card { background: linear-gradient(135deg, #1e3a5f 0%, #252542 100%); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; border: 1px solid rgba(79,140,255,0.2); }
+    .sleep-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .sleep-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .sleep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sleep-box { background: rgba(0,0,0,0.25); border-radius: 10px; padding: 14px; text-align: center; }
+    .sleep-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .sleep-time { font-size: 26px; font-weight: 700; font-family: 'SF Mono', monospace; }
+    .sleep-time.wake { color: var(--accent-amber); }
+    .sleep-time.sleep { color: var(--accent-purple); }
+    .sleep-btn { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 6px; transition: transform 0.2s; }
+    .sleep-btn:active { transform: scale(0.98); }
+    .sleep-btn.wake-btn { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; }
+    .sleep-btn.sleep-btn { background: linear-gradient(135deg, #a78bfa, #7c3aed); color: #fff; }
+    .sleep-btn:disabled { opacity: 0.5; }
+    .sleep-duration { background: rgba(52,211,153,0.1); border-radius: 10px; padding: 12px; text-align: center; margin-top: 12px; border: 1px solid rgba(52,211,153,0.2); }
+    .sleep-duration-label { font-size: 11px; color: var(--text-muted); }
+    .sleep-duration-value { font-size: 22px; font-weight: 700; color: var(--accent-green); }
+    
+    /* Quick Actions Grid */
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .quick-item { display: flex; flex-direction: column; align-items: center; padding: 12px 6px; background: var(--bg-card); border-radius: 10px; cursor: pointer; border: 1px solid var(--border); transition: all 0.2s; }
+    .quick-item:active { transform: scale(0.95); background: var(--bg-elevated); }
+    .quick-item span:first-child { font-size: 22px; margin-bottom: 4px; }
+    .quick-item span:last-child { font-size: 10px; color: var(--text-secondary); font-weight: 500; }
+    
+    /* Finance Summary */
+    .finance-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .finance-box { padding: 14px; border-radius: var(--radius); text-align: center; }
+    .finance-box.income { background: linear-gradient(135deg, rgba(52,211,153,0.12), rgba(16,185,129,0.08)); border: 1px solid rgba(52,211,153,0.25); }
+    .finance-box.expense { background: linear-gradient(135deg, rgba(248,113,113,0.12), rgba(220,38,38,0.08)); border: 1px solid rgba(248,113,113,0.25); }
+    .finance-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .finance-value { font-size: 20px; font-weight: 700; }
+    .finance-box.income .finance-value { color: var(--accent-green); }
+    .finance-box.expense .finance-value { color: var(--accent-red); }
+    .finance-sub { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+    
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--bg-card); border-radius: var(--radius); padding: 12px; border: 1px solid var(--border); }
+    .stat-card.full { grid-column: span 2; }
+    .stat-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 8px; }
+    .stat-icon.green { background: rgba(52,211,153,0.15); }
+    .stat-icon.red { background: rgba(248,113,113,0.15); }
+    .stat-icon.amber { background: rgba(251,191,36,0.15); }
+    .stat-icon.blue { background: rgba(79,140,255,0.15); }
+    .stat-icon.teal { background: rgba(45,212,191,0.15); }
+    .stat-icon.purple { background: rgba(167,139,250,0.15); }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+    .stat-value { font-size: 22px; font-weight: 700; }
+    .stat-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+    .progress-bar { height: 5px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; border-radius: 3px; }
+    .progress-fill.green { background: var(--accent-green); }
+    .progress-fill.red { background: var(--accent-red); }
+    .progress-fill.amber { background: var(--accent-amber); }
+    .progress-fill.blue { background: var(--accent-blue); }
+    
+    /* Card */
+    .card { background: var(--bg-card); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .card-action { font-size: 11px; color: var(--accent-blue); cursor: pointer; font-weight: 500; }
+    
+    /* Log List */
+    .log-list { max-height: 280px; overflow-y: auto; }
+    .log-item { display: flex; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .log-item:last-child { border-bottom: none; }
+    .log-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .log-content { flex: 1; min-width: 0; }
+    .log-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-meta { font-size: 11px; color: var(--text-muted); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .log-amount { font-size: 13px; font-weight: 600; text-align: right; flex-shrink: 0; }
+    .log-photo { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; cursor: pointer; flex-shrink: 0; }
+    .log-empty { text-align: center; padding: 30px; color: var(--text-muted); font-size: 13px; }
+    
+    /* Exercise List */
+    .exercise-item { display: flex; align-items: center; padding: 12px; background: var(--bg-elevated); border-radius: 10px; gap: 12px; margin-bottom: 8px; }
+    .exercise-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(52,211,153,0.15); }
+    .exercise-info { flex: 1; }
+    .exercise-name { font-size: 14px; font-weight: 600; }
+    .exercise-target { font-size: 11px; color: var(--text-muted); }
+    .exercise-progress { height: 5px; background: var(--bg-card); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+    .exercise-progress-fill { height: 100%; background: var(--accent-green); border-radius: 3px; }
+    .exercise-done { font-size: 11px; font-weight: 600; color: var(--accent-green); }
+    .exercise-log-btn { padding: 8px 12px; border-radius: 8px; border: none; background: var(--accent-green); color: #000; font-size: 11px; font-weight: 600; cursor: pointer; }
+    
+    /* Add Button */
+    .add-btn { width: 100%; padding: 14px; border-radius: 10px; border: 2px dashed var(--border); background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+    .add-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+    
+    /* Reports Page */
+    .date-filter { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .date-input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-size: 14px; }
+    .filter-btn { padding: 12px 16px; border-radius: 10px; border: none; background: var(--accent-blue); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .filter-chips { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .chip { padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); }
+    .chip.active { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    
+    .report-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .report-box { background: var(--bg-card); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); text-align: center; }
+    .report-box-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .report-box-value { font-size: 18px; font-weight: 700; }
+    
+    /* Settings */
+    .settings-section { margin-bottom: 20px; }
+    .settings-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; padding-left: 4px; }
+    .settings-group { background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+    .settings-item { display: flex; justify-content: space-between; align-items: center; padding: 14px; border-bottom: 1px solid var(--border); }
+    .settings-item:last-child { border-bottom: none; }
+    .settings-label { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    .settings-label span:first-child { font-size: 18px; }
+    .settings-input { width: 80px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-primary); font-size: 14px; text-align: center; }
+    .settings-input:focus { outline: none; border-color: var(--accent-blue); }
+    
+    /* Theme Picker */
+    .theme-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 14px; }
+    .theme-item { aspect-ratio: 1; border-radius: 10px; cursor: pointer; border: 3px solid transparent; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #fff; }
+    .theme-item.selected { border-color: var(--accent-blue); box-shadow: 0 0 12px rgba(79,140,255,0.4); }
+    .theme-item.t-dark { background: linear-gradient(135deg, #1a1a2e, #252542); }
+    .theme-item.t-midnight { background: linear-gradient(135deg, #132039, #1e3a5f); }
+    .theme-item.t-forest { background: linear-gradient(135deg, #142318, #1e3527); }
+    .theme-item.t-wine { background: linear-gradient(135deg, #2e1a22, #422535); }
+    .theme-item.t-ocean { background: linear-gradient(135deg, #102030, #183048); }
+    
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--bg-secondary); border-radius: 20px 20px 0 0; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+    .modal-header { padding: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg-secondary); z-index: 10; }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-close { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--bg-card); color: var(--text-secondary); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-body { padding: 16px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-input { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-size: 15px; }
+    .form-input:focus { outline: none; border-color: var(--accent-blue); }
+    .form-textarea { min-height: 80px; resize: vertical; font-family: inherit; }
+    .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cat-btn { padding: 12px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all 0.2s; }
+    .cat-btn span { font-size: 20px; }
+    .cat-btn.selected { border-color: var(--accent-blue); background: rgba(79,140,255,0.1); color: var(--accent-blue); }
+    .submit-btn { width: 100%; padding: 16px; border-radius: 10px; border: none; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn.danger { background: linear-gradient(135deg, var(--accent-red), #dc2626); }
+    
+    /* Photo Upload */
+    .photo-upload { margin-bottom: 16px; }
+    .photo-preview { width: 100%; height: 120px; border-radius: 10px; border: 2px dashed var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; background: var(--bg-card); color: var(--text-muted); font-size: 13px; gap: 6px; overflow: hidden; position: relative; }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-preview span { font-size: 28px; }
+    .photo-preview.has-photo { border-style: solid; border-color: var(--accent-green); }
+    .photo-input { display: none; }
+    .photo-remove { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.7); color: #fff; border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    
+    /* Photo Modal */
+    .photo-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .photo-modal.show { display: flex; }
+    .photo-modal img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 10px; }
+    .photo-modal-close { position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); color: #fff; border: none; font-size: 20px; cursor: pointer; }
+    
+    /* Toast */
+    .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--bg-elevated); color: var(--text-primary); padding: 12px 20px; border-radius: 12px; font-size: 13px; z-index: 250; opacity: 0; transition: all 0.3s; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid var(--accent-green); }
+    .toast.error { border-left: 4px solid var(--accent-red); }
+    .toast.warning { border-left: 4px solid var(--accent-amber); }
+    
+    /* Warning Image */
+    .warning-box { text-align: center; padding: 14px; border-radius: 10px; margin-top: 10px; }
+    .warning-box.danger { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2); }
+    .warning-box.success { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.2); }
+    .warning-icon { font-size: 36px; margin-bottom: 6px; }
+    .warning-text { font-size: 12px; font-weight: 600; }
+    .warning-box.danger .warning-text { color: var(--accent-red); }
+    .warning-box.success .warning-text { color: var(--accent-green); }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--bg-elevated); border-radius: 2px; }
+  </style>
+</head>
+<body class="theme-dark">
+
+<!-- PIN Screen -->
+<div class="pin-screen" id="pinScreen">
+  <div class="pin-logo">🎯</div>
+  <h1 class="pin-title">LifeSync Pro</h1>
+  <p class="pin-subtitle" id="pinSubtitle">Enter your PIN</p>
+  <div class="pin-dots">
+    <div class="pin-dot" id="d1"></div>
+    <div class="pin-dot" id="d2"></div>
+    <div class="pin-dot" id="d3"></div>
+    <div class="pin-dot" id="d4"></div>
+  </div>
+  <div class="pin-pad">
+    <button class="pin-btn" onclick="P.enter(1)">1</button>
+    <button class="pin-btn" onclick="P.enter(2)">2</button>
+    <button class="pin-btn" onclick="P.enter(3)">3</button>
+    <button class="pin-btn" onclick="P.enter(4)">4</button>
+    <button class="pin-btn" onclick="P.enter(5)">5</button>
+    <button class="pin-btn" onclick="P.enter(6)">6</button>
+    <button class="pin-btn" onclick="P.enter(7)">7</button>
+    <button class="pin-btn" onclick="P.enter(8)">8</button>
+    <button class="pin-btn" onclick="P.enter(9)">9</button>
+    <button class="pin-btn empty"></button>
+    <button class="pin-btn" onclick="P.enter(0)">0</button>
+    <button class="pin-btn del" onclick="P.del()">⌫</button>
+  </div>
+  <p class="pin-error" id="pinError"></p>
+</div>
+
+<!-- Main App -->
+<div class="app hidden" id="app">
+  <header class="header">
+    <div class="header-left">
+      <h1>LifeSync Pro</h1>
+      <p id="headerDate"></p>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="P.lock()">🔒</button>
+    </div>
+  </header>
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="homePage">
+    <!-- Sleep/Wake Card -->
+    <div class="sleep-card">
+      <div class="sleep-header">
+        <span class="sleep-title">🌙 Sleep Tracker</span>
+      </div>
+      <div class="sleep-grid">
+        <div class="sleep-box">
+          <p class="sleep-label">Wake Up</p>
+          <p class="sleep-time wake" id="wakeTime">--:--</p>
+          <button class="sleep-btn wake-btn" id="wakeBtn" onclick="logWake()">☀️ I'm Awake</button>
+        </div>
+        <div class="sleep-box">
+          <p class="sleep-label">Sleep</p>
+          <p class="sleep-time sleep" id="sleepTime">--:--</p>
+          <button class="sleep-btn sleep-btn" id="sleepBtn" onclick="logSleep()">😴 Going to Sleep</button>
+        </div>
+      </div>
+      <div class="sleep-duration hidden" id="sleepDuration">
+        <p class="sleep-duration-label">Last Night's Sleep</p>
+        <p class="sleep-duration-value" id="sleepDurationVal">0h 0m</p>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-grid">
+      <div class="quick-item" onclick="openModal('income')"><span>💵</span><span>Income</span></div>
+      <div class="quick-item" onclick="openModal('expense')"><span>💸</span><span>Expense</span></div>
+      <div class="quick-item" onclick="logSmoke()"><span>🚬</span><span>Smoke</span></div>
+      <div class="quick-item" onclick="openModal('drink')"><span>🍺</span><span>Drink</span></div>
+      <div class="quick-item" onclick="logWater()"><span>💧</span><span>Water</span></div>
+      <div class="quick-item" onclick="showPage('exercise')"><span>🏃</span><span>Exercise</span></div>
+      <div class="quick-item" onclick="openModal('addLog')"><span>📝</span><span>Custom</span></div>
+      <div class="quick-item" onclick="showPage('reports')"><span>📊</span><span>Reports</span></div>
+    </div>
+
+    <!-- Finance Summary -->
+    <div class="finance-row">
+      <div class="finance-box income">
+        <p class="finance-label">This Month Income</p>
+        <p class="finance-value" id="totalIncome">₹0</p>
+      </div>
+      <div class="finance-box expense">
+        <p class="finance-label">This Month Expense</p>
+        <p class="finance-value" id="totalExpense">₹0</p>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon red">🚬</div>
+        <p class="stat-label">Cigarettes Today</p>
+        <p class="stat-value" style="color:var(--accent-red)" id="smokeToday">0</p>
+        <p class="stat-sub" id="smokeSub">Weekly: 0/10</p>
+        <div class="progress-bar"><div class="progress-fill red" id="smokeProg"></div></div>
+        <div id="smokeWarn"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">🍺</div>
+        <p class="stat-label">Drinks Today</p>
+        <p class="stat-value" style="color:var(--accent-amber)" id="drinkToday">0</p>
+        <p class="stat-sub" id="drinkSub">Weekly: 0/5</p>
+        <div class="progress-bar"><div class="progress-fill amber" id="drinkProg"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">💧</div>
+        <p class="stat-label">Water Glasses</p>
+        <p class="stat-value" style="color:var(--accent-blue)" id="waterToday">0</p>
+        <p class="stat-sub">Target: 8</p>
+        <div class="progress-bar"><div class="progress-fill blue" id="waterProg"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">🏃</div>
+        <p class="stat-label">Exercise Today</p>
+        <p class="stat-value" style="color:var(--accent-green)" id="exerciseToday">0 min</p>
+        <p class="stat-sub">Multiple goals</p>
+      </div>
+    </div>
+
+    <!-- Today's Log -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📋 Today's Activity</span>
+        <span class="card-action" onclick="showPage('reports')">View All</span>
+      </div>
+      <div class="log-list" id="todayLog"></div>
+    </div>
+  </div>
+
+  <!-- EXERCISE PAGE -->
+  <div class="page" id="exercisePage">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🏃 Exercise Goals</span>
+      </div>
+      <div id="exerciseList"></div>
+      <button class="add-btn" onclick="openModal('addExercise')">➕ Add Exercise Type</button>
+    </div>
+  </div>
+
+  <!-- REPORTS PAGE -->
+  <div class="page" id="reportsPage">
+    <div class="date-filter">
+      <input type="date" class="date-input" id="filterFrom">
+      <input type="date" class="date-input" id="filterTo">
+      <button class="filter-btn" onclick="applyFilter()">Go</button>
+    </div>
+    
+    <div class="filter-chips" id="filterChips">
+      <span class="chip active" data-filter="all" onclick="setFilter('all')">All</span>
+      <span class="chip" data-filter="income" onclick="setFilter('income')">💵 Income</span>
+      <span class="chip" data-filter="expense" onclick="setFilter('expense')">💸 Expense</span>
+      <span class="chip" data-filter="smoke" onclick="setFilter('smoke')">🚬 Smoke</span>
+      <span class="chip" data-filter="drink" onclick="setFilter('drink')">🍺 Drink</span>
+      <span class="chip" data-filter="water" onclick="setFilter('water')">💧 Water</span>
+      <span class="chip" data-filter="exercise" onclick="setFilter('exercise')">🏃 Exercise</span>
+      <span class="chip" data-filter="sleep" onclick="setFilter('sleep')">🌙 Sleep</span>
+    </div>
+
+    <div class="report-summary" id="reportSummary"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📋 Filtered Results</span>
+        <span class="card-action" id="reportCount">0 records</span>
+      </div>
+      <div class="log-list" id="reportList"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="settingsPage">
+    <div class="settings-section">
+      <p class="settings-title">🎨 Theme</p>
+      <div class="settings-group">
+        <div class="theme-grid">
+          <div class="theme-item t-dark selected" onclick="setTheme('dark')">Dark</div>
+          <div class="theme-item t-midnight" onclick="setTheme('midnight')">Night</div>
+          <div class="theme-item t-forest" onclick="setTheme('forest')">Forest</div>
+          <div class="theme-item t-wine" onclick="setTheme('wine')">Wine</div>
+          <div class="theme-item t-ocean" onclick="setTheme('ocean')">Ocean</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <p class="settings-title">🎯 Limits & Targets</p>
+      <div class="settings-group">
+        <div class="settings-item">
+          <span class="settings-label"><span>🚬</span> Weekly Smoke Limit</span>
+          <input type="number" class="settings-input" id="setSmoke" onchange="saveSettings()">
+        </div>
+        <div class="settings-item">
+          <span class="settings-label"><span>🍺</span> Weekly Drink Limit</span>
+          <input type="number" class="settings-input" id="setDrink" onchange="saveSettings()">
+        </div>
+        <div class="settings-item">
+          <span class="settings-label"><span>💧</span> Daily Water Target</span>
+          <input type="number" class="settings-input" id="setWater" onchange="saveSettings()">
+        </div>
+        <div class="settings-item">
+          <span class="settings-label"><span>💰</span> Monthly Budget (₹)</span>
+          <input type="number" class="settings-input" id="setBudget" style="width:100px" onchange="saveSettings()">
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <p class="settings-title">🔐 Security</p>
+      <div class="settings-group">
+        <div class="settings-item">
+          <span class="settings-label"><span>🔑</span> Change PIN</span>
+          <button class="icon-btn" onclick="P.change()">→</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <p class="settings-title">📦 Data</p>
+      <div class="settings-group">
+        <div class="settings-item">
+          <span class="settings-label"><span>📤</span> Export Data</span>
+          <button class="icon-btn" onclick="exportData()">↓</button>
+        </div>
+      </div>
+      <button class="submit-btn danger" onclick="clearAllData()" style="margin-top:12px">🗑️ Clear All Data</button>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="showPage('home')" data-page="home"><span>🏠</span>Home</div>
+    <div class="nav-item" onclick="showPage('exercise')" data-page="exercise"><span>🏃</span>Exercise</div>
+    <div class="nav-item" onclick="showPage('reports')" data-page="reports"><span>📊</span>Reports</div>
+    <div class="nav-item" onclick="showPage('settings')" data-page="settings"><span>⚙️</span>Settings</div>
+  </nav>
+</div>
+
+<!-- MODALS -->
+
+<!-- Income Modal -->
+<div class="modal-overlay" id="incomeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">💵 Add Income</h3>
+      <button class="modal-close" onclick="closeModal('income')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Amount (₹)</label>
+        <input type="number" class="form-input" id="incomeAmt" placeholder="Enter amount">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Source</label>
+        <div class="category-grid" id="incomeCats"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Remark (optional)</label>
+        <input type="text" class="form-input" id="incomeRemark" placeholder="Add note">
+      </div>
+      <div class="photo-upload">
+        <label class="form-label">Photo Proof (optional)</label>
+        <div class="photo-preview" id="incomePhotoPreview" onclick="document.getElementById('incomePhoto').click()">
+          <span>📷</span>
+          <span>Tap to add photo</span>
+        </div>
+        <input type="file" accept="image/*" capture="environment" class="photo-input" id="incomePhoto" onchange="previewPhoto('income')">
+      </div>
+      <button class="submit-btn" onclick="saveIncome()">Save Income</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal-overlay" id="expenseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">💸 Add Expense</h3>
+      <button class="modal-close" onclick="closeModal('expense')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Amount (₹)</label>
+        <input type="number" class="form-input" id="expenseAmt" placeholder="Enter amount">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <div class="category-grid" id="expenseCats"></div>
+      </div>
+      <button class="add-btn" onclick="openModal('addExpenseCat')" style="margin-bottom:12px">➕ Add Category</button>
+      <div class="form-group">
+        <label class="form-label">Remark</label>
+        <input type="text" class="form-input" id="expenseRemark" placeholder="e.g., Baby diapers, Wife birthday">
+      </div>
+      <div class="photo-upload">
+        <label class="form-label">Receipt Photo (optional)</label>
+        <div class="photo-preview" id="expensePhotoPreview" onclick="document.getElementById('expensePhoto').click()">
+          <span>📷</span>
+          <span>Tap to add receipt</span>
+        </div>
+        <input type="file" accept="image/*" capture="environment" class="photo-input" id="expensePhoto" onchange="previewPhoto('expense')">
+      </div>
+      <button class="submit-btn" onclick="saveExpense()">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- Drink Modal -->
+<div class="modal-overlay" id="drinkModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">🍺 Log Drink</h3>
+      <button class="modal-close" onclick="closeModal('drink')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <div class="category-grid" id="drinkTypes"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantity</label>
+        <input type="number" class="form-input" id="drinkQty" value="1" min="1">
+      </div>
+      <button class="submit-btn" onclick="saveDrink()">Log Drink</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log Exercise Modal -->
+<div class="modal-overlay" id="logExerciseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">🏃 Log Exercise</h3>
+      <button class="modal-close" onclick="closeModal('logExercise')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Exercise</label>
+        <input type="text" class="form-input" id="logExName" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Minutes</label>
+        <input type="number" class="form-input" id="logExMins" placeholder="How many minutes?">
+      </div>
+      <div class="photo-upload">
+        <label class="form-label">Proof Photo (optional)</label>
+        <div class="photo-preview" id="exercisePhotoPreview" onclick="document.getElementById('exercisePhoto').click()">
+          <span>📷</span>
+          <span>Add workout photo</span>
+        </div>
+        <input type="file" accept="image/*" capture="environment" class="photo-input" id="exercisePhoto" onchange="previewPhoto('exercise')">
+      </div>
+      <button class="submit-btn" onclick="saveExerciseLog()">Log Exercise</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Exercise Type Modal -->
+<div class="modal-overlay" id="addExerciseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">➕ Add Exercise Type</h3>
+      <button class="modal-close" onclick="closeModal('addExercise')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input type="text" class="form-input" id="newExName" placeholder="e.g., Swimming">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Icon (emoji)</label>
+        <input type="text" class="form-input" id="newExIcon" placeholder="e.g., 🏊" maxlength="2">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Daily Target (minutes)</label>
+        <input type="number" class="form-input" id="newExTarget" placeholder="e.g., 30">
+      </div>
+      <button class="submit-btn" onclick="addExerciseType()">Add Exercise</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Expense Category Modal -->
+<div class="modal-overlay" id="addExpenseCatModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">➕ Add Expense Category</h3>
+      <button class="modal-close" onclick="closeModal('addExpenseCat')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Category Name</label>
+        <input type="text" class="form-input" id="newCatName" placeholder="e.g., Entertainment">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Icon (emoji)</label>
+        <input type="text" class="form-input" id="newCatIcon" placeholder="e.g., 🎬" maxlength="2">
+      </div>
+      <button class="submit-btn" onclick="addExpenseCategory()">Add Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Log Modal -->
+<div class="modal-overlay" id="addLogModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">📝 Custom Log</h3>
+      <button class="modal-close" onclick="closeModal('addLog')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input type="text" class="form-input" id="customTitle" placeholder="What are you logging?">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Details</label>
+        <textarea class="form-input form-textarea" id="customDetails" placeholder="Add details..."></textarea>
+      </div>
+      <div class="photo-upload">
+        <label class="form-label">Photo (optional)</label>
+        <div class="photo-preview" id="customPhotoPreview" onclick="document.getElementById('customPhoto').click()">
+          <span>📷</span>
+          <span>Add photo</span>
+        </div>
+        <input type="file" accept="image/*" capture="environment" class="photo-input" id="customPhoto" onchange="previewPhoto('custom')">
+      </div>
+      <button class="submit-btn" onclick="saveCustomLog()">Save Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- Photo View Modal -->
+<div class="photo-modal" id="photoModal" onclick="closePhotoModal()">
+  <button class="photo-modal-close">×</button>
+  <img id="photoModalImg" src="">
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA STORE ====================
+const DB = 'lifesync_pro_v3';
+let D = {
+  pin: null,
+  theme: 'dark',
+  settings: { smokeLimit: 10, drinkLimit: 5, waterTarget: 8, budget: 25000 },
+  exerciseTypes: [
+    { id: 1, name: 'Walking', icon: '🚶', target: 30 },
+    { id: 2, name: 'Running', icon: '🏃', target: 10 },
+    { id: 3, name: 'Yoga', icon: '🧘', target: 20 },
+    { id: 4, name: 'Gym', icon: '🏋️', target: 45 }
+  ],
+  expenseCategories: [
+    { id: 1, name: 'Petrol', icon: '⛽' },
+    { id: 2, name: 'EMI', icon: '🏦' },
+    { id: 3, name: 'Personal Dues', icon: '💳' },
+    { id: 4, name: 'Baby Expenses', icon: '👶' },
+    { id: 5, name: 'Wife Expenses', icon: '👩' },
+    { id: 6, name: 'House Expenses', icon: '🏠' },
+    { id: 7, name: 'Medical - Father', icon: '👨‍⚕️' },
+    { id: 8, name: 'Medical - Kid', icon: '🏥' },
+    { id: 9, name: 'Food', icon: '🍔' },
+    { id: 10, name: 'Transport', icon: '🚗' },
+    { id: 11, name: 'Shopping', icon: '🛍️' },
+    { id: 12, name: 'Bills', icon: '📄' },
+    { id: 13, name: 'Other', icon: '📦' }
+  ],
+  incomeCategories: [
+    { id: 1, name: 'Salary', icon: '💼' },
+    { id: 2, name: 'Freelance', icon: '💻' },
+    { id: 3, name: 'Business', icon: '🏢' },
+    { id: 4, name: 'Investment', icon: '📈' },
+    { id: 5, name: 'Gift', icon: '🎁' },
+    { id: 6, name: 'Other', icon: '💵' }
+  ],
+  drinkTypes: [
+    { id: 1, name: 'Beer', icon: '🍺' },
+    { id: 2, name: 'Wine', icon: '🍷' },
+    { id: 3, name: 'Whisky', icon: '🥃' },
+    { id: 4, name: 'Vodka', icon: '🍸' },
+    { id: 5, name: 'Rum', icon: '🥃' },
+    { id: 6, name: 'Cocktail', icon: '🍹' }
+  ],
+  logs: [],
+  sleepLogs: []
+};
+
+// Temp state
+let selectedCat = { income: 'Salary', expense: 'Petrol', drink: 'Beer' };
+let currentExId = null;
+let photoData = { income: null, expense: null, exercise: null, custom: null };
+let filterType = 'all';
+
+// ==================== HELPERS ====================
+const $ = id => document.getElementById(id);
+const today = () => new Date().toISOString().split('T')[0];
+const now = () => new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+const nowFull = () => new Date().toISOString();
+const formatDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const formatTime = t => t;
+
+function load() {
+  try {
+    const s = localStorage.getItem(DB);
+    if (s) D = { ...D, ...JSON.parse(s) };
+  } catch(e) {}
+  document.body.className = 'theme-' + D.theme;
+}
+
+function save() {
+  localStorage.setItem(DB, JSON.stringify(D));
+}
+
+function toast(msg, type = 'success') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ==================== PIN ====================
+const P = {
+  pin: '',
+  confirm: '',
+  setup: false,
+  
+  enter(n) {
+    if (this.pin.length >= 4) return;
+    this.pin += n;
+    this.updateDots();
+    if (this.pin.length === 4) {
+      setTimeout(() => {
+        if (this.setup) {
+          if (!this.confirm) {
+            this.confirm = this.pin;
+            this.pin = '';
+            this.updateDots();
+            $('pinSubtitle').textContent = 'Confirm your PIN';
+          } else {
+            if (this.pin === this.confirm) {
+              D.pin = this.pin;
+              save();
+              toast('PIN created!', 'success');
+              this.unlock();
+            } else {
+              this.error('PINs do not match');
+              this.confirm = '';
+              this.pin = '';
+              this.updateDots();
+              $('pinSubtitle').textContent = 'Create a 4-digit PIN';
+            }
+          }
+        } else {
+          if (this.pin === D.pin) {
+            this.unlock();
+          } else {
+            this.error('Incorrect PIN');
+            this.pin = '';
+            this.updateDots();
+          }
+        }
+      }, 200);
+    }
+  },
+  
+  del() {
+    this.pin = this.pin.slice(0, -1);
+    this.updateDots();
+  },
+  
+  updateDots() {
+    for (let i = 1; i <= 4; i++) {
+      const d = $('d' + i);
+      d.classList.toggle('filled', i <= this.pin.length);
+      d.classList.remove('error');
+    }
+  },
+  
+  error(msg) {
+    $('pinError').textContent = msg;
+    document.querySelectorAll('.pin-dot').forEach(d => d.classList.add('error'));
+    setTimeout(() => $('pinError').textContent = '', 2000);
+  },
+  
+  unlock() {
+    $('pinScreen').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    this.pin = '';
+    this.confirm = '';
+    refresh();
+    initReportDates();
+  },
+  
+  lock() {
+    $('pinScreen').classList.remove('hidden');
+    $('app').classList.add('hidden');
+    this.pin = '';
+    this.setup = false;
+    $('pinSubtitle').textContent = 'Enter your PIN';
+    this.updateDots();
+  },
+  
+  change() {
+    this.setup = true;
+    this.confirm = '';
+    this.pin = '';
+    $('pinSubtitle').textContent = 'Enter new PIN';
+    $('pinScreen').classList.remove('hidden');
+    $('app').classList.add('hidden');
+    this.updateDots();
+  }
+};
+
+// ==================== NAVIGATION ====================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  $(page + 'Page').classList.add('active');
+  document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+  
+  if (page === 'exercise') renderExerciseList();
+  if (page === 'reports') applyFilter();
+  if (page === 'settings') loadSettings();
+}
+
+// ==================== MODALS ====================
+function openModal(type) {
+  if (type === 'expense') renderExpenseCategories();
+  if (type === 'income') renderIncomeCategories();
+  if (type === 'drink') renderDrinkTypes();
+  $(type + 'Modal').classList.add('show');
+}
+
+function closeModal(type) {
+  $(type + 'Modal').classList.remove('show');
+  // Clear photo previews
+  if (photoData[type]) {
+    photoData[type] = null;
+    const preview = $(type + 'PhotoPreview');
+    if (preview) {
+      preview.innerHTML = '<span>📷</span><span>Tap to add photo</span>';
+      preview.classList.remove('has-photo');
+    }
+  }
+}
+
+// ==================== PHOTO HANDLING ====================
+function previewPhoto(type) {
+  const input = $(type + 'Photo');
+  const preview = $(type + 'PhotoPreview');
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      photoData[type] = e.target.result;
+      preview.innerHTML = `<img src="${e.target.result}"><button class="photo-remove" onclick="removePhoto('${type}', event)">×</button>`;
+      preview.classList.add('has-photo');
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function removePhoto(type, e) {
+  e.stopPropagation();
+  photoData[type] = null;
+  const preview = $(type + 'PhotoPreview');
+  preview.innerHTML = '<span>📷</span><span>Tap to add photo</span>';
+  preview.classList.remove('has-photo');
+  $(type + 'Photo').value = '';
+}
+
+function viewPhoto(photo) {
+  $('photoModalImg').src = photo;
+  $('photoModal').classList.add('show');
+}
+
+function closePhotoModal() {
+  $('photoModal').classList.remove('show');
+}
+
+// ==================== SLEEP/WAKE ====================
+function logWake() {
+  const todaySleep = D.sleepLogs.find(l => l.date === today());
+  if (todaySleep && todaySleep.wake) {
+    toast('Already logged wake time today', 'warning');
+    return;
+  }
+  
+  const log = todaySleep || { date: today(), ts: nowFull() };
+  log.wake = now();
+  log.wakeTs = nowFull();
+  
+  if (todaySleep) {
+    const idx = D.sleepLogs.findIndex(l => l.date === today());
+    D.sleepLogs[idx] = log;
+  } else {
+    D.sleepLogs.push(log);
+  }
+  
+  // Also add to main logs
+  D.logs.push({
+    id: Date.now(),
+    type: 'wake',
+    date: today(),
+    time: now(),
+    ts: nowFull(),
+    details: { time: now() }
+  });
+  
+  save();
+  toast('☀️ Good morning! Wake logged', 'success');
+  refresh();
+}
+
+function logSleep() {
+  const todaySleep = D.sleepLogs.find(l => l.date === today());
+  if (todaySleep && todaySleep.sleep) {
+    toast('Already logged sleep time today', 'warning');
+    return;
+  }
+  
+  const log = todaySleep || { date: today(), ts: nowFull() };
+  log.sleep = now();
+  log.sleepTs = nowFull();
+  
+  if (todaySleep) {
+    const idx = D.sleepLogs.findIndex(l => l.date === today());
+    D.sleepLogs[idx] = log;
+  } else {
+    D.sleepLogs.push(log);
+  }
+  
+  // Add to main logs
+  D.logs.push({
+    id: Date.now(),
+    type: 'sleep',
+    date: today(),
+    time: now(),
+    ts: nowFull(),
+    details: { time: now() }
+  });
+  
+  save();
+  toast('😴 Good night! Sleep logged', 'success');
+  refresh();
+}
+
+function calcSleepDuration() {
+  // Find yesterday's sleep and today's wake
+  const todayLog = D.sleepLogs.find(l => l.date === today());
+  if (!todayLog || !todayLog.wake) return null;
+  
+  // Find previous day's sleep
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yDate = yesterday.toISOString().split('T')[0];
+  const yLog = D.sleepLogs.find(l => l.date === yDate);
+  
+  if (!yLog || !yLog.sleepTs) return null;
+  
+  const sleepTime = new Date(yLog.sleepTs);
+  const wakeTime = new Date(todayLog.wakeTs);
+  const diff = wakeTime - sleepTime;
+  
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  
+  return { hours, mins };
+}
+
+// ==================== QUICK LOGS ====================
+function logSmoke() {
+  D.logs.push({
+    id: Date.now(),
+    type: 'smoke',
+    date: today(),
+    time: now(),
+    ts: nowFull(),
+    details: { qty: 1 }
+  });
+  save();
+  toast('🚬 Cigarette logged', 'warning');
+  refresh();
+}
+
+function logWater() {
+  D.logs.push({
+    id: Date.now(),
+    type: 'water',
+    date: today(),
+    time: now(),
+    ts: nowFull(),
+    details: { qty: 1 }
+  });
+  save();
+  toast('💧 Water logged', 'success');
+  refresh();
+}
+
+// ==================== INCOME ====================
+function renderIncomeCategories() {
+  const grid = $('incomeCats');
+  grid.innerHTML = D.incomeCategories.map(c => `
+    <button class="cat-btn ${selectedCat.income === c.name ? 'selected' : ''}" onclick="selectCat('income','${c.name}')">
+      <span>${c.icon}</span>${c.name}
+    </button>
+  `).join('');
+}
+
+function saveIncome() {
+  const amt = parseFloat($('incomeAmt').value);
+  if (!amt || amt <= 0) { toast('Enter valid amount', 'error'); return; }
+  
+  const cat = D.incomeCategories.find(c => c.name === selectedCat.income);
+  
+  D.logs.push({
+    id: Date.now(),
+    type: 'income',
+    date: today(),
+    time: now(),
+    ts: nowFull(),
+    details: {
+      amount: amt,
+      category: selectedCat.income,
+      icon: cat?.icon || '💵',
+      remark: $('incomeRemark').value || '',
+      photo: photoData.income
+    }
+  });
+  
+  save();
+  toast(`💵 ₹${amt.toLocaleString()} income added`, 'success');
+  closeModal('income');
+  $('incomeAmt').value = '';
+  $('incomeRemark').value = '';
+  refresh();
+}
+
+// ==================== EXPENSE ====================
+function renderExpenseCategories() {
+  const grid = $('expenseCats');
+  grid.innerHTML = D.expenseCategories.map(c => `
+    <button class="cat-btn ${selectedCat.expense === c.name ? 'selected' : ''}" onclick="selectCat('expense','${c.name}')">
+      <span>${c.icon}</span>${c.name}
+    </button>
+  `).join('');
+}
+
+function addExpenseCategory() {
+  const name = $('newCatName').value.trim();
+  const icon = $('newCatIcon').value.trim() || '📁';
+  if (!name) { toast('Enter category name', 'error'); return; }
+  
+  D.expenseCategories.push({ id: Date.now(), name, icon });
+  save();
+  toast(`${icon} ${name} added`, 'success');
+  closeModal('addExpenseCat');
+  $('newCatName').value = '';
+  $('newCatIcon').value = '';
+  renderExpenseCategories();
+}
+
+function saveExpense() {
+  const amt = parseFloat($('expenseAmt').value);
+  if (!amt || amt <= 0) { toast('Enter valid amount', 'error'); return; }
+  
+  const cat = D.expenseCategories.find(c => c.name === selectedCat.expense);
+  
+  D.logs.push({
+    id: Date.now(),
+    type: 'expense',
+    date: today(),
+    time: now(),
+    ts: nowFull(),
+    details: {
+      amount: amt,
+      category: selectedCat.expense,
+      icon: cat?.icon || '💸',
+      remark: $('expenseRemark').value || '',
+      photo: photoData.expense
+    }
+  });
+  
+  save();
+  toast(`💸 ₹${amt.toLocaleString()} expense added`, 'success');
+  closeModal('expense');
+  $('expenseAmt').value = '';
+  $('expenseRemark').value = '';
+  refresh();
+}
+
+// ==================== DRINK ====================
+function renderDrinkTypes() {
+  const grid = $('drinkTypes');
+  grid.innerHTML = D.drinkTypes.map(d => `
+    <button class="cat-btn ${selectedCat.drink === d.name ? 'selected' : ''}" onclick="selectCat('drink','${d.name}')">
+      <span>${d.icon}</span>${d.name}
+    </button>
+  `).join('');
+}
+
+function saveDrink() {
+  const qty = parseInt($('drinkQty').value) || 1;
+  const dt = D.drinkTypes.find(d => d.name === selectedCat.drink);
+  
+  D.logs.push({
+    id: Date.now(),
+    type: 'drink',
+    date: today(),
+    time: now(),
+    ts: nowFull(),
+    details: { type: selectedCat.drink, qty, icon: dt?.icon || '🍺' }
+  });
+  
+  save();
+  toast(`${dt?.icon || '🍺'} ${qty} ${selectedCat.drink} logged`, 'warning');
+  closeModal('drink');
+  $('drinkQty').value = '1';
+  refresh();
+}
+
+function selectCat(type, name) {
+  selectedCat[type] = name;
+  if (type === 'income') renderIncomeCategories();
+  if (type === 'expense') renderExpenseCategories();
+  if (type === 'drink') renderDrinkTypes();
+}
+
+// ==================== EXERCISE ====================
+function renderExerciseList() {
+  const list = $('exerciseList');
+  list.innerHTML = D.exerciseTypes.map(ex => {
+    const todayLogs = D.logs.filter(l => l.date === today() && l.type === 'exercise' && l.details.exerciseId === ex.id);
+    const done = todayLogs.reduce((s, l) => s + (l.details.mins || 0), 0);
+    const pct = Math.min(100, (done / ex.target) * 100);
+    
+    return `
+      <div class="exercise-item">
+        <div class="exercise-icon">${ex.icon}</div>
+        <div class="exercise-info">
+          <p class="exercise-name">${ex.name}</p>
+          <p class="exercise-target">${done}/${ex.target} min</p>
+          <div class="exercise-progress"><div class="exercise-progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        ${done >= ex.target 
+          ? '<span class="exercise-done">✓ Done!</span>'
+          : `<button class="exercise-log-btn" onclick="openExerciseLog(${ex.id})">+ Log</button>`
+        }
+      </div>
+    `;
+  }).join('');
+}
+
+function openExerciseLog(id) {
+  currentExId = id;
+  const ex = D.exerciseTypes.find(e => e.id === id);
+  $('logExName').value = ex.icon + ' ' + ex.name;
+  $('logExMins').value = '';
+  openModal('logExercise');
+}
+
+function saveExerciseLog() {
+  const mins = parseInt($('logExMins').value);
+  if (!mins || mins <= 0) { toast('Enter valid minutes', 'error'); return; }
+  
+  const ex = D.exerciseTypes.find(e => e.id === currentExId);
+  
+  D.logs.push({
+    id: Date.now(),
+    type: 'exercise',
+    date: today(),
+    time: now(),
+    ts: nowFull(),
+    details: {
+      exerciseId: currentExId,
+      name: ex.name,
+      icon: ex.icon,
+      mins,
+      photo: photoData.exercise
+    }
+  });
+  
+  save();
+  toast(`${ex.icon} ${mins} min ${ex.name} logged`, 'success');
+  closeModal('logExercise');
+  renderExerciseList();
+  refresh();
+}
+
+function addExerciseType() {
+  const name = $('newExName').value.trim();
+  const icon = $('newExIcon').value.trim() || '🏃';
+  const target = parseInt($('newExTarget').value) || 30;
+  
+  if (!name) { toast('Enter exercise name', 'error'); return; }
+  
+  D.exerciseTypes.push({ id: Date.now(), name, icon, target });
+  save();
+  toast(`${icon} ${name} added`, 'success');
+  closeModal('addExercise');
+  $('newExName').value = '';
+  $('newExIcon').value = '';
+  $('newExTarget').value = '';
+  renderExerciseList();
+}
+
+// ==================== CUSTOM LOG ====================
+function saveCustomLog() {
+  const title = $('customTitle').value.trim();
+  if (!title) { toast('Enter title', 'error'); return; }
+  
+  D.logs.push({
+    id: Date.now(),
+    type: 'custom',
+    date: today(),
+    time: now(),
+    ts: nowFull(),
+    details: {
+      title,
+      details: $('customDetails').value || '',
+      photo: photoData.custom
+    }
+  });
+  
+  save();
+  toast('📝 Log saved', 'success');
+  closeModal('addLog');
+  $('customTitle').value = '';
+  $('customDetails').value = '';
+  refresh();
+}
+
+// ==================== REPORTS ====================
+function initReportDates() {
+  const t = today();
+  $('filterFrom').value = t;
+  $('filterTo').value = t;
+}
+
+function setFilter(type) {
+  filterType = type;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.filter === type));
+  applyFilter();
+}
+
+function applyFilter() {
+  const from = $('filterFrom').value;
+  const to = $('filterTo').value;
+  
+  let logs = D.logs.filter(l => l.date >= from && l.date <= to);
+  
+  if (filterType !== 'all') {
+    if (filterType === 'sleep') {
+      logs = logs.filter(l => l.type === 'sleep' || l.type === 'wake');
+    } else {
+      logs = logs.filter(l => l.type === filterType);
+    }
+  }
+  
+  logs.sort((a, b) => new Date(b.ts) - new Date(a.ts));
+  
+  // Summary
+  const summary = $('reportSummary');
+  const income = logs.filter(l => l.type === 'income').reduce((s, l) => s + (l.details.amount || 0), 0);
+  const expense = logs.filter(l => l.type === 'expense').reduce((s, l) => s + (l.details.amount || 0), 0);
+  const smoke = logs.filter(l => l.type === 'smoke').length;
+  const drink = logs.filter(l => l.type === 'drink').reduce((s, l) => s + (l.details.qty || 0), 0);
+  const water = logs.filter(l => l.type === 'water').length;
+  const exercise = logs.filter(l => l.type === 'exercise').reduce((s, l) => s + (l.details.mins || 0), 0);
+  
+  summary.innerHTML = `
+    <div class="report-box"><p class="report-box-label">💵 Income</p><p class="report-box-value" style="color:var(--accent-green)">₹${income.toLocaleString()}</p></div>
+    <div class="report-box"><p class="report-box-label">💸 Expense</p><p class="report-box-value" style="color:var(--accent-red)">₹${expense.toLocaleString()}</p></div>
+    <div class="report-box"><p class="report-box-label">🚬 Smoke</p><p class="report-box-value">${smoke}</p></div>
+    <div class="report-box"><p class="report-box-label">🍺 Drinks</p><p class="report-box-value">${drink}</p></div>
+    <div class="report-box"><p class="report-box-label">💧 Water</p><p class="report-box-value">${water}</p></div>
+    <div class="report-box"><p class="report-box-label">🏃 Exercise</p><p class="report-box-value">${exercise}m</p></div>
+  `;
+  
+  // List
+  $('reportCount').textContent = logs.length + ' records';
+  renderLogList(logs, 'reportList');
+}
+
+// ==================== UI RENDER ====================
+function renderLogList(logs, containerId) {
+  const container = $(containerId);
+  
+  if (!logs.length) {
+    container.innerHTML = '<p class="log-empty">No activities found</p>';
+    return;
+  }
+  
+  const colors = {
+    income: 'rgba(52,211,153,0.15)',
+    expense: 'rgba(248,113,113,0.15)',
+    smoke: 'rgba(248,113,113,0.15)',
+    drink: 'rgba(251,191,36,0.15)',
+    water: 'rgba(79,140,255,0.15)',
+    exercise: 'rgba(52,211,153,0.15)',
+    wake: 'rgba(251,191,36,0.15)',
+    sleep: 'rgba(167,139,250,0.15)',
+    custom: 'rgba(167,139,250,0.15)'
+  };
+  
+  container.innerHTML = logs.map(l => {
+    let icon = l.details?.icon || '📝';
+    let title = l.type;
+    let amount = '';
+    let meta = `${formatDate(l.date)} ${l.time}`;
+    
+    if (l.type === 'income') {
+      icon = l.details.icon || '💵';
+      title = l.details.category;
+      amount = `<span style="color:var(--accent-green)">+₹${l.details.amount.toLocaleString()}</span>`;
+      if (l.details.remark) meta += ` • ${l.details.remark}`;
+    }
+    if (l.type === 'expense') {
+      icon = l.details.icon || '💸';
+      title = l.details.category;
+      amount = `<span style="color:var(--accent-red)">-₹${l.details.amount.toLocaleString()}</span>`;
+      if (l.details.remark) meta += ` • ${l.details.remark}`;
+    }
+    if (l.type === 'smoke') { icon = '🚬'; title = 'Cigarette'; }
+    if (l.type === 'water') { icon = '💧'; title = 'Water'; }
+    if (l.type === 'drink') { 
+      icon = l.details.icon || '🍺'; 
+      title = l.details.type;
+      amount = l.details.qty;
+    }
+    if (l.type === 'exercise') {
+      icon = l.details.icon || '🏃';
+      title = l.details.name;
+      amount = l.details.mins + 'm';
+    }
+    if (l.type === 'wake') { icon = '☀️'; title = 'Woke Up'; }
+    if (l.type === 'sleep') { icon = '🌙'; title = 'Went to Sleep'; }
+    if (l.type === 'custom') {
+      icon = '📝';
+      title = l.details.title;
+      if (l.details.details) meta += ` • ${l.details.details.substring(0, 30)}...`;
+    }
+    
+    const hasPhoto = l.details?.photo;
+    
+    return `
+      <div class="log-item">
+        <div class="log-icon" style="background:${colors[l.type] || colors.custom}">${icon}</div>
+        <div class="log-content">
+          <p class="log-title">${title}</p>
+          <p class="log-meta">${meta}</p>
+        </div>
+        ${hasPhoto ? `<img class="log-photo" src="${l.details.photo}" onclick="viewPhoto('${l.details.photo.replace(/'/g, "\\'")}')">` : ''}
+        <span class="log-amount">${amount}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function refresh() {
+  // Header date
+  $('headerDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  
+  // Sleep/Wake
+  const todaySleep = D.sleepLogs.find(l => l.date === today());
+  if (todaySleep?.wake) {
+    $('wakeTime').textContent = todaySleep.wake;
+    $('wakeBtn').disabled = true;
+    $('wakeBtn').textContent = '✓ Logged';
+  } else {
+    $('wakeTime').textContent = '--:--';
+    $('wakeBtn').disabled = false;
+    $('wakeBtn').textContent = '☀️ I\'m Awake';
+  }
+  if (todaySleep?.sleep) {
+    $('sleepTime').textContent = todaySleep.sleep;
+    $('sleepBtn').disabled = true;
+    $('sleepBtn').textContent = '✓ Logged';
+  } else {
+    $('sleepTime').textContent = '--:--';
+    $('sleepBtn').disabled = false;
+    $('sleepBtn').textContent = '😴 Going to Sleep';
+  }
+  
+  const duration = calcSleepDuration();
+  if (duration) {
+    $('sleepDuration').classList.remove('hidden');
+    $('sleepDurationVal').textContent = `${duration.hours}h ${duration.mins}m`;
+  } else {
+    $('sleepDuration').classList.add('hidden');
+  }
+  
+  // Finance
+  const thisMonth = new Date().toISOString().substring(0, 7);
+  const monthIncome = D.logs.filter(l => l.type === 'income' && l.date.startsWith(thisMonth)).reduce((s, l) => s + (l.details.amount || 0), 0);
+  const monthExpense = D.logs.filter(l => l.type === 'expense' && l.date.startsWith(thisMonth)).reduce((s, l) => s + (l.details.amount || 0), 0);
+  $('totalIncome').textContent = '₹' + monthIncome.toLocaleString();
+  $('totalExpense').textContent = '₹' + monthExpense.toLocaleString();
+  
+  // Stats
+  const todayLogs = D.logs.filter(l => l.date === today());
+  const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+  const weekLogs = D.logs.filter(l => new Date(l.date) >= weekStart);
+  
+  const tSmoke = todayLogs.filter(l => l.type === 'smoke').length;
+  const wSmoke = weekLogs.filter(l => l.type === 'smoke').length;
+  $('smokeToday').textContent = tSmoke;
+  $('smokeSub').textContent = `Weekly: ${wSmoke}/${D.settings.smokeLimit}`;
+  $('smokeProg').style.width = Math.min(100, (wSmoke / D.settings.smokeLimit) * 100) + '%';
+  
+  const smokeWarn = $('smokeWarn');
+  if (wSmoke > D.settings.smokeLimit) {
+    smokeWarn.innerHTML = '<div class="warning-box danger"><div class="warning-icon">🫁</div><div class="warning-text">Over limit!</div></div>';
+  } else if (wSmoke === 0) {
+    smokeWarn.innerHTML = '<div class="warning-box success"><div class="warning-icon">🏆</div><div class="warning-text">Smoke-free!</div></div>';
+  } else {
+    smokeWarn.innerHTML = '';
+  }
+  
+  const tDrink = todayLogs.filter(l => l.type === 'drink').reduce((s, l) => s + (l.details.qty || 0), 0);
+  const wDrink = weekLogs.filter(l => l.type === 'drink').reduce((s, l) => s + (l.details.qty || 0), 0);
+  $('drinkToday').textContent = tDrink;
+  $('drinkSub').textContent = `Weekly: ${wDrink}/${D.settings.drinkLimit}`;
+  $('drinkProg').style.width = Math.min(100, (wDrink / D.settings.drinkLimit) * 100) + '%';
+  
+  const tWater = todayLogs.filter(l => l.type === 'water').length;
+  $('waterToday').textContent = tWater;
+  $('waterProg').style.width = Math.min(100, (tWater / D.settings.waterTarget) * 100) + '%';
+  
+  const tExercise = todayLogs.filter(l => l.type === 'exercise').reduce((s, l) => s + (l.details.mins || 0), 0);
+  $('exerciseToday').textContent = tExercise + ' min';
+  
+  // Today's log
+  renderLogList(todayLogs.reverse().slice(0, 15), 'todayLog');
+}
+
+// ==================== SETTINGS ====================
+function loadSettings() {
+  $('setSmoke').value = D.settings.smokeLimit;
+  $('setDrink').value = D.settings.drinkLimit;
+  $('setWater').value = D.settings.waterTarget;
+  $('setBudget').value = D.settings.budget;
+  
+  document.querySelectorAll('.theme-item').forEach(t => {
+    const theme = t.classList[1].replace('t-', '');
+    t.classList.toggle('selected', theme === D.theme);
+  });
+}
+
+function saveSettings() {
+  D.settings.smokeLimit = parseInt($('setSmoke').value) || 10;
+  D.settings.drinkLimit = parseInt($('setDrink').value) || 5;
+  D.settings.waterTarget = parseInt($('setWater').value) || 8;
+  D.settings.budget = parseInt($('setBudget').value) || 25000;
+  save();
+  refresh();
+  toast('Settings saved', 'success');
+}
+
+function setTheme(theme) {
+  D.theme = theme;
+  document.body.className = 'theme-' + theme;
+  document.querySelectorAll('.theme-item').forEach(t => {
+    const th = t.classList[1].replace('t-', '');
+    t.classList.toggle('selected', th === theme);
+  });
+  save();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'lifesync_backup_' + today() + '.json';
+  a.click();
+  toast('Data exported', 'success');
+}
+
+function clearAllData() {
+  if (confirm('Delete ALL data? This cannot be undone!')) {
+    localStorage.removeItem(DB);
+    location.reload();
+  }
+}
+
+// ==================== INIT ====================
+load();
+if (!D.pin) {
+  P.setup = true;
+  $('pinSubtitle').textContent = 'Create a 4-digit PIN';
+}
+</script>
+</body>
+</html>
